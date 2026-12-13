@@ -1,239 +1,82 @@
-import React from "react";
-import { motion as Motion } from "framer-motion";
+import { Link, useLocation } from "react-router-dom";
+import { ArrowUpRight, Braces, ChartNoAxesCombined, Database, Network, PanelsTopLeft, Workflow } from "lucide-react";
+import { projects } from "../data/projects";
 import Reveal from "../ui/Reveal";
-import {
-  colors,
-  getSurfaceStyles, 
-  layout,
-  radius,
-  sectionHeaderStyles,
-  spacing,
-} from "../ui/theme";
+import { getSurfaceStyles, layout, sectionHeaderStyles, spacing } from "../ui/theme";
 
-import { FaReact, FaGitAlt } from "react-icons/fa";
-import { SiNodedotjs, SiPostgresql, SiJavascript } from "react-icons/si";
-import { GiBrain } from "react-icons/gi";
-
-/* 🔥 PREMIUM SKILL CARD */
-const SkillCard = ({ skill }) => {
-  return (
-    <Motion.div
-      initial="rest"
-      whileHover="hover"
-      animate="rest"
-      variants={{
-        rest: { y: 0, scale: 1 },
-        hover: { y: -6, scale: 1.02 },
-      }}
-      transition={{ type: "spring", stiffness: 120 }}
-      style={{
-        position: "relative",
-        ...getSurfaceStyles("accent"),
-        padding: "24px",
-        backdropFilter: "blur(10px)",
-        overflow: "hidden",
-      }}
-    >
-      {/* 🔥 Glow Layer */}
-      <Motion.div
-        variants={{
-          rest: { opacity: 0 },
-          hover: { opacity: 1 },
-        }}
-        style={{
-          position: "absolute",
-          inset: 0,
-          borderRadius: radius.lg,
-          background:
-            "radial-gradient(circle at 20% 20%, rgba(255,42,42,0.12), transparent 70%)",
-        }}
-      />
-
-      {/* CONTENT */}
-      <div style={{ position: "relative", zIndex: 2 }}>
-        {/* ICON */}
-        <Motion.div
-          variants={{
-            rest: { scale: 1 },
-            hover: { scale: 1.12 },
-          }}
-          style={{
-            fontSize: "1.9rem",
-            color: colors.primary,
-          }}
-        >
-          {skill.icon}
-        </Motion.div>
-
-        {/* TITLE */}
-        <h3
-          style={{
-            margin: "12px 0 0",
-            fontSize: "1.1rem",
-            fontWeight: 600,
-            lineHeight: 1.3,
-          }}
-        >
-          {skill.title}
-        </h3>
-
-        {/* 🔥 NEW: FOCUS */}
-        <p
-          style={{
-            margin: "8px 0 0",
-            fontSize: "0.88rem",
-            color: colors.textMuted,
-            lineHeight: 1.6,
-          }}
-        >
-          {skill.focus}
-        </p>
-
-        {/* 🔥 NEW: USED IN */}
-        <p
-          style={{
-            margin: "8px 0 0",
-            fontSize: "0.78rem",
-            color: colors.textSoft,
-            lineHeight: 1.5,
-          }}
-        >
-          Used in: {skill.usedIn}
-        </p>
-
-        {/* HOVER PROGRESS */}
-        <Motion.div
-          variants={{
-            rest: { opacity: 0, y: 10 },
-            hover: { opacity: 1, y: 0 },
-          }}
-          transition={{ duration: 0.3 }}
-        >
-          <div
-            style={{
-              marginTop: "14px",
-              height: "6px",
-              borderRadius: radius.pill,
-              background: "rgba(255,255,255,0.06)",
-              overflow: "hidden",
-            }}
-          >
-            <Motion.div
-              variants={{
-                rest: { width: 0 },
-                hover: { width: `${skill.level}%` },
-              }}
-              transition={{ duration: 0.8, delay: 0.1 }}
-              style={{
-                height: "100%",
-                borderRadius: radius.pill,
-                background:
-                  "linear-gradient(90deg, #ff2a2a, #ff6a6a)",
-                boxShadow: "0 0 8px rgba(255,42,42,0.38)",
-              }}
-            />
-          </div>
-
-          {/* 🔥 REFINED LABEL */}
-          <span
-            style={{
-              marginTop: "6px",
-              display: "block",
-              fontSize: "0.78rem",
-              color: colors.textSoft,
-            }}
-          >
-            {skill.level}% • Applied in projects
-          </span>
-        </Motion.div>
-      </div>
-    </Motion.div>
-  );
-};
+const skills = [
+  {
+    title: "Frontend development",
+    icon: PanelsTopLeft,
+    tools: "React · TypeScript · Vite",
+    example: "CineSense lets users select titles, rate them and see why each recommendation matches their choices.",
+    projectId: "cinesense",
+  },
+  {
+    title: "Backend APIs",
+    icon: Braces,
+    tools: "JavaScript · Node.js · Express",
+    example: "Sweta Enterprises validates quote requests and connects product listings to the admin inquiry workflow.",
+    projectId: "sweta-enterprises",
+  },
+  {
+    title: "Data modeling",
+    icon: Database,
+    tools: "PostgreSQL · Sequelize · SQL",
+    example: "StudyFlow stores topics, schedules and study logs, and lets users make private copies of shared plans.",
+    projectId: "studyflow",
+  },
+  {
+    title: "Machine learning",
+    icon: ChartNoAxesCombined,
+    tools: "Python · scikit-learn · Pandas",
+    example: "The payment simulator uses logistic regression to compare recovery probabilities against a no-action baseline.",
+    projectId: "adaptive-payment-recovery",
+  },
+  {
+    title: "Service integration",
+    icon: Network,
+    tools: "FastAPI · Express · MongoDB",
+    example: "TrainWise connects workout logs to a Python forecasting service and falls back to coaching rules on timeout.",
+    projectId: "trainwise",
+  },
+  {
+    title: "Testing and version control",
+    icon: Workflow,
+    tools: "Jest · Git · GitHub",
+    example: "StudyFlow’s scheduler tests check that identical inputs produce the same plan and flag workloads that cannot fit.",
+    projectId: "studyflow",
+  },
+];
 
 export default function Skills() {
-  const skills = [
-    {
-      title: "Backend & APIs",
-      icon: <SiNodedotjs />,
-      level: 85,
-      focus: "Building APIs, request handling, and backend logic for product features",
-      usedIn: "CineSense, StudyFlow",
-    },
-    {
-      title: "Databases",
-      icon: <SiPostgresql />,
-      level: 80,
-      focus: "Modeling application data, writing queries, and persisting user plans",
-      usedIn: "StudyFlow",
-    },
-    {
-      title: "AI Systems",
-      icon: <GiBrain />,
-      level: 70,
-      focus: "Recommendation pipelines using embeddings, clustering, and filtering",
-      usedIn: "CineSense",
-    },
-    {
-      title: "Frontend",
-      icon: <FaReact />,
-      level: 75,
-      focus: "Responsive interfaces, API integration, and component-driven screens",
-      usedIn: "StudyFlow, Navanta Exim",
-    },
-    {
-      title: "Programming",
-      icon: <SiJavascript />,
-      level: 85,
-      focus: "Implementing product features and translating requirements into code",
-      usedIn: "All projects",
-    },
-    {
-      title: "Tools",
-      icon: <FaGitAlt />,
-      level: 80,
-      focus: "Version control, code iteration, and day-to-day development workflow",
-      usedIn: "All projects",
-    },
-  ];
+  const location = useLocation();
 
   return (
-    <section
-      id="skills"
-      style={{
-        padding: `${spacing.sectionTight} ${spacing.shell} ${spacing.section}`,
-        position: "relative",
-        zIndex: 2,
-        background:
-          "linear-gradient(to bottom, transparent, #050505 40%)",
-      }}
-    >
-      {/* HEADING */}
-      <Reveal>
-        <div style={{ ...sectionHeaderStyles.wrap, marginBottom: "2.1rem" }}>
-          <p style={sectionHeaderStyles.eyebrow}>Skills</p>
-          <h2 style={sectionHeaderStyles.title}>Skills & Focus Areas</h2>
-          <p style={{ ...sectionHeaderStyles.body, maxWidth: "680px" }}>
-            A quick view of the tools I use most and the kind of work I do with them.
-          </p>
-        </div>
-      </Reveal>
-
-      {/* GRID */}
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
-          gap: "24px",
-          maxWidth: layout.narrowWidth,
-          margin: "0 auto",
-        }}
-      >
-        {skills.map((skill, index) => (
-          <Reveal key={index} delay={index * 0.08}>
-            <SkillCard skill={skill} />
-          </Reveal>
-        ))}
+    <section id="skills" style={{ padding: `${spacing.sectionTight} ${spacing.shell} ${spacing.section}` }}>
+      <div style={{ ...sectionHeaderStyles.wrap, marginBottom: "2.1rem" }}>
+        <p style={sectionHeaderStyles.eyebrow}>Technical skills</p>
+        <h1 style={sectionHeaderStyles.title}>Skills in practice</h1>
+      </div>
+      <div className="skill-grid" style={{ maxWidth: layout.narrowWidth }}>
+        {skills.map((skill) => {
+          const { title, icon: Icon, tools, example, projectId } = skill;
+          const project = projects.find(({ id }) => id === projectId);
+          return (
+            <Reveal key={title}>
+              <article className="skill-example" style={getSurfaceStyles()}>
+                <Icon aria-hidden="true" color="#ff6666" size={26} />
+                <h2>{title}</h2>
+                <p>{tools}</p>
+                <p>{example}</p>
+                <Link className="work-link" to={`/projects/${project.id}`}
+                  state={{ background: location }} aria-haspopup="dialog">
+                  {project.title} <ArrowUpRight size={16} aria-hidden="true" />
+                </Link>
+              </article>
+            </Reveal>
+          );
+        })}
       </div>
     </section>
   );

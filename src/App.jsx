@@ -1,202 +1,99 @@
-import React, { useState } from "react";
-import { BrowserRouter as Router, Routes, Route, useLocation } from "react-router-dom";
-import { AnimatePresence, motion as Motion } from "framer-motion";
-import { ArrowRight, BriefcaseBusiness, Code2, FolderGit2 } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { lazy, useLayoutEffect } from "react";
+import { BrowserRouter as Router, Link, Routes, Route, useLocation, useMatch, useNavigate } from "react-router-dom";
+import { AnimatePresence, MotionConfig } from "framer-motion";
+import { ArrowRight, BriefcaseBusiness, Code2 } from "lucide-react";
 
 import Hero from "./components/Hero";
-import Skills from "./components/Skills";
-import Contact from "./components/Contact";
-import Resume from "./components/Resume";
-import Projects from "./components/Projects";
+import { projects } from "./data/projects";
 import Credentials, { CredentialsPreview } from "./components/Credentials";
 import Navbar from "./components/Navbar";
 import EducationSection from "./components/EducationSection";
-import ExperienceSection from "./components/ExperienceSection";
 import CTASection from "./components/CTASection";
 import PageWrapper from "./ui/PageWrapper";
-import IntroScreen from "./components/IntroScreen";
-import Section from "./ui/Section";
-import Reveal from "./ui/Reveal";
+import { internship } from "./data/experience";
 import Button from "./ui/Button";
-import { colors, getSurfaceStyles, layout, radius, sectionHeaderStyles } from "./ui/theme";
+import { getSurfaceStyles } from "./ui/theme";
+import RouteMetadata from "./ui/RouteMetadata";
+import RouteBoundary from "./ui/RouteBoundary";
+import ResponsiveImage from "./ui/ResponsiveImage";
 
-/* 🔥 PAGES */
-
-const homePreviews = [
-  {
-    title: "Featured AI / ML",
-    heading: "Adaptive Payment Recovery",
-    description:
-      "Fintech decision engine evaluating failed transactions with Logistic Regression, deterministic guardrails, and Expected Net Value calculations.",
-    meta: "Verified 72.41% ROC-AUC over 20,000 synthetic records with FastAPI backend and live deployment.",
-    action: "View Project",
-    to: "/projects",
-    icon: <FolderGit2 size={18} />,
-  },
-  {
-    title: "Recommender Systems",
-    heading: "CineSense",
-    description:
-      "Two-stage anime recommendation platform pairing dense Sentence-Transformers (all-MiniLM-L6-v2) retrieval with collaborative graph reranking.",
-    meta: "Verified 51.50% Hit Rate@10 over 16,261 catalog titles with 7,533 graph nodes and sub-100ms response times.",
-    action: "View Project",
-    to: "/projects",
-    icon: <FolderGit2 size={18} />,
-  },
-  {
-    title: "Fitness Intelligence",
-    heading: "TrainWise",
-    description:
-      "Full-stack fitness intelligence platform with Node.js backend and dedicated Python FastAPI Random Forest microservice.",
-    meta: "Verified 1.24 kg weight MAE with ~80% error reduction vs heuristic baseline across 331 test sessions.",
-    action: "View Project",
-    to: "/projects",
-    icon: <FolderGit2 size={18} />,
-  },
-  {
-    title: "Internship",
-    heading: "Frontend Developer Intern at Navanta Exim",
-    description:
-      "Worked on a Next.js company website by updating React UI sections and content inside an existing production codebase.",
-    meta: "Used TypeScript and Tailwind CSS while making focused frontend updates that had to fit the site's current structure.",
-    action: "View Experience",
-    to: "/experience",
-    icon: <BriefcaseBusiness size={18} />,
-  },
-  {
-    title: "Skills Snapshot",
-    heading: "Full-Stack & Machine Learning",
-    description:
-      "Building scalable frontend interfaces, microservices, decision pipelines, and production machine learning workflows.",
-    meta: "Core stack: React/TypeScript UI, FastAPI/Express backends, ML inference, and relational databases.",
-    action: "Browse Skills",
-    to: "/skills",
-    icon: <Code2 size={18} />,
-  },
-];
+const Projects = lazy(() => import("./components/Projects"));
+const Skills = lazy(() => import("./components/Skills"));
+const ExperienceSection = lazy(() => import("./components/ExperienceSection"));
+const Resume = lazy(() => import("./components/Resume"));
+const Contact = lazy(() => import("./components/Contact"));
+const ProjectDetailModal = lazy(() => import("./components/ProjectDetailModal"));
 
 function HomeProofPreviews() {
   const navigate = useNavigate();
+  const location = useLocation();
 
   return (
-    <Section
-      style={{
-        position: "relative",
-        paddingBlock: "clamp(3.75rem, 7vw, 5.75rem)",
-        overflow: "hidden",
-      }}
-    >
-      <div
-        style={{
-          position: "absolute",
-          inset: 0,
-          background:
-            "radial-gradient(circle at 82% 0%, rgba(255,42,42,0.06), transparent 24%), linear-gradient(to bottom, #030303, #060606)",
-        }}
-      />
+    <section className="work-overview" aria-labelledby="featured-title">
+      <div className="work-heading">
+        <h2 id="featured-title">Featured projects</h2>
+        <Link to="/projects" className="work-link">
+          All projects <ArrowRight size={16} aria-hidden="true" />
+        </Link>
+      </div>
 
-      <div style={{ position: "relative", zIndex: 1, maxWidth: layout.contentWidth, margin: "0 auto" }}>
-        <Reveal>
-          <div style={{ ...sectionHeaderStyles.wrap, marginBottom: "1.75rem" }}>
-            <p style={sectionHeaderStyles.eyebrow}>Selected Work</p>
-            <h2
-              style={{
-                ...sectionHeaderStyles.title,
-                fontSize: "clamp(2rem, 4.5vw, 2.8rem)",
-              }}
-            >
-              A quick look at what I&apos;ve built and where I&apos;ve worked
-            </h2>
-            <p style={{ ...sectionHeaderStyles.body, maxWidth: "760px" }}>
-              Projects, internship experience and the tools I use most.
-            </p>
-          </div>
-        </Reveal>
-
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
-            gap: "20px",
-          }}
-        >
-          {homePreviews.map((item, index) => (
-            <Reveal key={item.heading} delay={index * 0.06}>
-              <article
-                style={{
-                  ...getSurfaceStyles(index === 1 ? "accent" : "default"),
-                  height: "100%",
-                  padding: "24px",
-                  display: "grid",
-                  gap: "16px",
+      <div className="featured-work">
+        {projects.filter((project) => project.featured).map((project) => (
+          <article key={project.id} style={getSurfaceStyles()}>
+            <ResponsiveImage
+              loading="lazy"
+              decoding="async"
+              sizes="(max-width: 640px) 94vw, (max-width: 960px) 42vw, 420px"
+              src={project.image}
+              alt={project.imageAlt || `${project.title} dashboard`}
+            />
+            <div className="work-body">
+              <p className="profile-eyebrow">{project.type}</p>
+              <h3>{project.title}</h3>
+              <p>{project.shortDescription}</p>
+              <div className="work-result">
+                <strong>{project.primaryMetric.value}</strong>
+                <span>{project.featuredContext || project.primaryMetric.label}</span>
+              </div>
+              <Button
+                variant="secondary"
+                aria-haspopup="dialog"
+                aria-label={`View Project ${project.title}`}
+                onClick={(event) => {
+                  event.currentTarget.focus({ preventScroll: true });
+                  navigate(`/projects/${project.id}`, { state: { background: location } });
                 }}
               >
-                <div
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: "8px",
-                    width: "fit-content",
-                    padding: "8px 12px",
-                    borderRadius: radius.pill,
-                    background: "rgba(255,255,255,0.04)",
-                    border: "1px solid rgba(255,255,255,0.08)",
-                    color: "#f2f2f2",
-                    fontSize: "0.8rem",
-                    fontWeight: 700,
-                  }}
-                >
-                  {item.icon}
-                  {item.title}
-                </div>
+                View Project <ArrowRight size={16} aria-hidden="true" />
+              </Button>
+            </div>
+          </article>
+        ))}
+      </div>
 
-                <div style={{ display: "grid", gap: "10px" }}>
-                  <h3
-                    style={{
-                      margin: 0,
-                      fontSize: "1.2rem",
-                      lineHeight: 1.25,
-                    }}
-                  >
-                    {item.heading}
-                  </h3>
-                  <p
-                    style={{
-                      color: colors.textMuted,
-                      fontSize: "0.95rem",
-                      lineHeight: 1.7,
-                    }}
-                  >
-                    {item.description}
-                  </p>
-                  <p
-                    style={{
-                      color: "#e3e3e3",
-                      fontSize: "0.88rem",
-                      lineHeight: 1.62,
-                    }}
-                  >
-                    {item.meta}
-                  </p>
-                </div>
-
-                <div>
-                  <Button
-                    variant="secondary"
-                    onClick={() => navigate(item.to)}
-                    style={{ width: "fit-content" }}
-                  >
-                    {item.action}
-                    <ArrowRight size={16} />
-                  </Button>
-                </div>
-              </article>
-            </Reveal>
-          ))}
+      <div className="work-context">
+        <div>
+          <BriefcaseBusiness aria-hidden="true" />
+          <div>
+            <h3>{internship.role} at {internship.company}</h3>
+            <p>{internship.duration}</p>
+            <Link className="work-link" to="/experience">
+              View Experience <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          </div>
+        </div>
+        <div>
+          <Code2 aria-hidden="true" />
+          <div>
+            <h3>Technical skills</h3>
+            <p>React, TypeScript, Node.js, PostgreSQL, Python and scikit-learn</p>
+            <Link className="work-link" to="/skills">
+              Browse Skills <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          </div>
         </div>
       </div>
-    </Section>
+    </section>
   );
 }
 
@@ -212,124 +109,86 @@ function HomePage() {
   );
 }
 
-function ProjectsPage() {
+function MissingPage() {
   return (
-    <PageWrapper>
-      <Projects />
-    </PageWrapper>
+    <section className="route-message">
+      <h1>Page not found</h1>
+      <p>This address doesn’t match a portfolio page.</p>
+      <Link to="/">Return home</Link> · <Link to="/projects">Browse projects</Link>
+    </section>
   );
 }
 
-function SkillsPage() {
+function MainContent() {
+  const location = useLocation();
   return (
-    <PageWrapper>
-      <Skills />
-    </PageWrapper>
+    <main id="main-content" tabIndex={-1}>
+      <RouteBoundary path={location.pathname}>
+        <AnimatedRoutes />
+      </RouteBoundary>
+    </main>
   );
 }
-
-function ExperiencePage() {
-  return (
-    <PageWrapper>
-      <ExperienceSection />
-    </PageWrapper>
-  );
-}
-
-function ResumePage() {
-  return (
-    <PageWrapper>
-      <Resume />
-    </PageWrapper>
-  );
-}
-
-function CredentialsPage() {
-  return (
-    <PageWrapper>
-      <Credentials />
-    </PageWrapper>
-  );
-}
-
-function ContactPage() {
-  return (
-    <PageWrapper>
-      <Contact />
-    </PageWrapper>
-  );
-}
-
-/* 🔥 ROUTES */
 
 function AnimatedRoutes() {
   const location = useLocation();
+  const navigate = useNavigate();
+  const match = useMatch("/projects/:projectId");
+  const project = projects.find(({ id }) => id === match?.params.projectId);
+  const background = project && location.state?.background;
+  const page = background || location;
+
+  useLayoutEffect(() => {
+    const previous = window.history.scrollRestoration;
+    window.history.scrollRestoration = "manual";
+    return () => {
+      window.history.scrollRestoration = previous;
+    };
+  }, []);
 
   return (
-    <AnimatePresence mode="wait">
-      <Routes location={location} key={location.pathname}>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/projects" element={<ProjectsPage />} />
-        <Route path="/experience" element={<ExperiencePage />} />
-        <Route path="/skills" element={<SkillsPage />} /> {/* ✅ NEW ROUTE */}
-        <Route path="/credentials" element={<CredentialsPage />} />
-        <Route path="/resume" element={<ResumePage />} />
-        <Route path="/contact" element={<ContactPage />} />
-      </Routes>
-    </AnimatePresence>
+    <>
+      {/* Keep the opener mounted so its filter, scroll position and focus survive. */}
+      <AnimatePresence mode="wait" initial={false}>
+        <Routes location={page} key={project && !background ? "/projects" : page.pathname}>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/projects" element={<PageWrapper><Projects /></PageWrapper>} />
+          <Route path="/projects/:projectId" element={<PageWrapper>{project ? <Projects /> : <MissingPage />}</PageWrapper>} />
+          <Route path="/experience" element={<PageWrapper><ExperienceSection /></PageWrapper>} />
+          <Route path="/skills" element={<PageWrapper><Skills /></PageWrapper>} />
+          <Route path="/credentials" element={<PageWrapper><Credentials /></PageWrapper>} />
+          <Route path="/resume" element={<PageWrapper><Resume /></PageWrapper>} />
+          <Route path="/contact" element={<PageWrapper><Contact /></PageWrapper>} />
+          <Route path="*" element={<PageWrapper><MissingPage /></PageWrapper>} />
+        </Routes>
+      </AnimatePresence>
+      {project && (
+        <ProjectDetailModal
+          key={project.id}
+          project={project}
+          animateEntry={Boolean(background)}
+          onClose={() => background ? navigate(-1) : navigate("/projects", { replace: true })}
+        />
+      )}
+    </>
   );
 }
 
-/* 🔥 APP */
-import { IntroContext } from "./context/IntroContext";
-
 export default function App() {
-  const [introState, setIntroState] = useState(() => {
-    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReduced) return "skipped";
-
-    const hasPlayed = sessionStorage.getItem("portfolio_intro_played");
-    return hasPlayed ? "completed" : "intro"; // "intro" | "transition" | "completed" | "skipped"
-  });
-
-  const handleIntroEnd = () => {
-    setIntroState("transition");
-    sessionStorage.setItem("portfolio_intro_played", "true");
-    setTimeout(() => {
-      setIntroState("completed");
-    }, 850);
-  };
-
-  const isIntro = introState === "intro";
-  const isTransitioning = introState === "transition";
-  const isLoaded = introState === "completed" || introState === "skipped";
-
   return (
-    <IntroContext.Provider value={{ introState }}>
+    <MotionConfig reducedMotion="user">
       <Router>
-        {/* Persistent Navbar with fade-in stagger */}
-        <Motion.div
-          initial={isIntro ? { opacity: 0, y: -20 } : { opacity: 1, y: 0 }}
-          animate={isLoaded ? { opacity: 1, y: 0 } : (isTransitioning ? { opacity: 1, y: 0 } : { opacity: 0, y: -20 })}
-          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 0.15 }}
-        >
-          <Navbar hideLogo={isIntro} />
-        </Motion.div>
-
-        {/* Pages Container with stagger */}
-        <Motion.div
-          initial={isIntro ? { opacity: 0 } : { opacity: 1 }}
-          animate={isLoaded ? { opacity: 1 } : (isTransitioning ? { opacity: 1 } : { opacity: 0 })}
-          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 0.35 }}
-        >
-          <AnimatedRoutes />
-        </Motion.div>
-
-        {/* Intro Overlay Screen */}
-        {!isLoaded && introState !== "skipped" && (
-          <IntroScreen onComplete={handleIntroEnd} isTransitioning={isTransitioning} />
-        )}
+        <RouteMetadata />
+        <a className="skip-link" href="#main-content" onClick={event => {
+          event.preventDefault();
+          document.getElementById("main-content").focus({ preventScroll: true });
+          window.scrollTo({ top: 0, behavior: "instant" });
+        }}>
+          Skip to content
+        </a>
+        <Navbar />
+        <MainContent />
       </Router>
-    </IntroContext.Provider>
+    </MotionConfig>
   );
 }

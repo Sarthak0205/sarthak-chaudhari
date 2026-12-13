@@ -1,61 +1,21 @@
-import React, { useEffect, useRef } from "react";
-import { motion as Motion, AnimatePresence } from "framer-motion";
+import ResponsiveImage from "../ui/ResponsiveImage";
+import Modal from "../ui/Modal";
+import { useReducedMotion, motion as Motion } from "framer-motion";
 import { Award, Calendar, ExternalLink, FileText, Medal, Trophy, X } from "lucide-react";
 
 import { colors, getButtonStyles, radius } from "../ui/theme";
 
 export default function CredentialDetailModal({ credential, onClose }) {
-  const closeButtonRef = useRef(null);
-
-  useEffect(() => {
-    if (!credential) return undefined;
-
-    const originalOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    const handleKeyDown = (event) => {
-      if (event.key === "Escape") {
-        onClose();
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    window.setTimeout(() => closeButtonRef.current?.focus(), 0);
-
-    return () => {
-      document.body.style.overflow = originalOverflow;
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [credential, onClose]);
-
+  const reduced = useReducedMotion();
   if (!credential) return null;
 
   return (
-    <AnimatePresence>
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="credential-modal-title"
-        onClick={(event) => {
-          if (event.target === event.currentTarget) {
-            onClose();
-          }
-        }}
-        style={{
-          position: "fixed",
-          inset: 0,
-          zIndex: 9999,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          padding: "clamp(12px, 3vw, 32px)",
-        }}
-      >
+    <Modal labelledBy="credential-modal-title" onClose={onClose}>
         <Motion.div
           data-testid="credential-modal-backdrop"
-          initial={{ opacity: 0 }}
+          initial={reduced ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
+          exit={reduced ? false : { opacity: 0 }}
           transition={{ duration: 0.22, ease: "easeOut" }}
           onClick={onClose}
           style={{
@@ -68,17 +28,17 @@ export default function CredentialDetailModal({ credential, onClose }) {
         />
 
         <Motion.div
-          initial={{ opacity: 0, scale: 0.96, y: 16 }}
+          initial={reduced ? false : { opacity: 0, scale: 0.96, y: 16 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.96, y: 16 }}
+          exit={reduced ? false : { opacity: 0, scale: 0.96, y: 16 }}
           transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-          onClick={(event) => event.stopPropagation()}
           style={{
             position: "relative",
             zIndex: 1,
             width: "100%",
             maxWidth: "1020px",
-            maxHeight: "90vh",
+            maxHeight: "90dvh",
+            minWidth: 0,
             overflow: "hidden",
             display: "flex",
             flexDirection: "column",
@@ -140,14 +100,13 @@ export default function CredentialDetailModal({ credential, onClose }) {
             </div>
 
             <button
-              ref={closeButtonRef}
               type="button"
               onClick={onClose}
               aria-label="Close credential preview"
               style={{
                 flex: "0 0 auto",
-                width: "38px",
-                height: "38px",
+                width: "44px",
+                height: "44px",
                 borderRadius: "50%",
                 border: "1px solid rgba(255,255,255,0.1)",
                 background: "rgba(255,255,255,0.04)",
@@ -165,8 +124,12 @@ export default function CredentialDetailModal({ credential, onClose }) {
           <div
             style={{
               overflowY: "auto",
+              minHeight: 0,
+              overscrollBehavior: "contain",
               padding: "clamp(16px, 3vw, 26px)",
               display: "grid",
+              gridTemplateColumns: "minmax(0, 1fr)",
+              gridAutoRows: "max-content",
               gap: "22px",
             }}
           >
@@ -211,7 +174,9 @@ export default function CredentialDetailModal({ credential, onClose }) {
                 boxShadow: "0 18px 46px rgba(0,0,0,0.45)",
               }}
             >
-              <img
+              <ResponsiveImage sizes="(max-width: 960px) 90vw, 850px"
+                width={3186}
+                height={2286}
                 src={credential.image}
                 alt={`${credential.title} certificate awarded to ${credential.holder}`}
                 style={{
@@ -238,8 +203,7 @@ export default function CredentialDetailModal({ credential, onClose }) {
             </div>
           </div>
         </Motion.div>
-      </div>
-    </AnimatePresence>
+    </Modal>
   );
 }
 

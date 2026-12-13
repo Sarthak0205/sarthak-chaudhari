@@ -1,13 +1,23 @@
-import React, { useMemo, useState } from "react";
-import { motion as Motion } from "framer-motion";
+import { Fragment, lazy, Suspense, useMemo, useState } from "react";
+import { useReducedMotion, motion as Motion } from "framer-motion";
 import { ArrowRight, ExternalLink } from "lucide-react";
 
-import CredentialDetailModal from "./CredentialDetailModal";
 import { credentialFilters, credentials } from "../data/credentials";
-import Button from "../ui/Button";
+import { Link } from "react-router-dom";
 import Reveal from "../ui/Reveal";
 import Section from "../ui/Section";
-import { colors, layout, sectionHeaderStyles, text } from "../ui/theme";
+import { colors, sectionHeaderStyles, text } from "../ui/theme";
+
+const CredentialDetailModal = lazy(() => import("./CredentialDetailModal"));
+
+function CertificatePreview({ credential, onClose }) {
+  if (!credential) return null;
+  return (
+    <Suspense fallback={<p role="status">Loading certificate…</p>}>
+      <CredentialDetailModal credential={credential} onClose={onClose} />
+    </Suspense>
+  );
+}
 
 const cardRotations = ["-1.4deg", "1.2deg", "-0.8deg", "1.5deg", "-1.1deg"];
 
@@ -19,8 +29,8 @@ function PostmarkStamp({ date = "2024", issuer = "IIT KGP" }) {
       aria-hidden="true"
       style={{
         position: "absolute",
-        top: "-6px",
-        right: "-6px",
+        top: "6px",
+        right: "8px",
         width: "78px",
         height: "78px",
         pointerEvents: "none",
@@ -211,89 +221,58 @@ function JavaStampEmblem() {
   );
 }
 
-// Decorative research paper & scientific publication seal emblem
-function PaperStampEmblem() {
+function Publication({ paper, heading }) {
+  const Heading = heading;
   return (
-    <div
-      style={{
-        position: "relative",
-        width: "74px",
-        height: "74px",
-        margin: "0 auto",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-      }}
-    >
-      <svg
-        viewBox="0 0 80 80"
-        aria-hidden="true"
-        style={{
-          width: "100%",
-          height: "100%",
-          overflow: "visible",
-        }}
-      >
-        <circle cx="40" cy="40" r="32" fill="rgba(255, 42, 42, 0.08)" />
-        <polygon
-          points="40,8 50,14 62,14 66,26 74,34 72,46 76,58 66,66 56,72 44,74 32,70 22,72 14,62 10,50 6,38 12,26 20,16 30,12"
-          fill="none"
-          stroke="rgba(255, 42, 42, 0.35)"
-          strokeWidth="1"
-          strokeDasharray="2 2"
-        />
-        <circle
-          cx="40"
-          cy="40"
-          r="26"
-          fill="none"
-          stroke="rgba(255, 255, 255, 0.12)"
-          strokeWidth="1"
-        />
-        <circle
-          cx="40"
-          cy="40"
-          r="24"
-          fill="none"
-          stroke="rgba(255, 42, 42, 0.6)"
-          strokeWidth="1.2"
-        />
-        <g stroke="rgba(255, 42, 42, 0.3)" strokeWidth="0.8">
-          <line x1="40" y1="16" x2="40" y2="20" />
-          <line x1="40" y1="60" x2="40" y2="64" />
-          <line x1="16" y1="40" x2="20" y2="40" />
-          <line x1="60" y1="40" x2="64" y2="40" />
-        </g>
-        {/* Document Sheet with folded corner */}
-        <path
-          d="M29 23 L45 23 L51 29 L51 55 L29 55 Z"
-          fill="rgba(255, 42, 42, 0.18)"
-          stroke="#ff6b6b"
-          strokeWidth="1.5"
-          strokeLinejoin="round"
-        />
-        {/* Folded corner flap */}
-        <path
-          d="M45 23 L45 29 L51 29"
-          fill="none"
-          stroke="#ff6b6b"
-          strokeWidth="1.2"
-          strokeLinejoin="round"
-        />
-        {/* Publication lines */}
-        <line x1="33" y1="33" x2="43" y2="33" stroke="rgba(255, 255, 255, 0.8)" strokeWidth="1.2" strokeLinecap="round" />
-        <line x1="33" y1="38" x2="47" y2="38" stroke="#ff9999" strokeWidth="1.2" strokeLinecap="round" />
-        <line x1="33" y1="43" x2="45" y2="43" stroke="rgba(255, 255, 255, 0.8)" strokeWidth="1.2" strokeLinecap="round" />
-        <line x1="33" y1="48" x2="40" y2="48" stroke="#ff6b6b" strokeWidth="1.2" strokeLinecap="round" />
-      </svg>
+    <article className="publication">
+      <p className="profile-eyebrow">{paper.publisher} · Conference paper · {paper.year}</p>
+      <Heading>{paper.title}</Heading>
+      <p className="publication-authors">
+        {paper.authors.map((author, index) => (
+          <Fragment key={author}>
+            {index > 0 && ", "}
+            {author === "Sarthak Chaudhari" ? <strong>{author}</strong> : author}
+          </Fragment>
+        ))}
+      </p>
+      <p>{paper.summary}</p>
+      <p className="publication-venue">
+        {paper.venue}<br />
+        {paper.dates} · {paper.location}
+      </p>
+      <div className="publication-links">
+        <a href={paper.publicationUrl} target="_blank" rel="noreferrer">
+          Read on IEEE Xplore <ExternalLink size={15} aria-hidden="true" />
+        </a>
+        <a href={`https://doi.org/${paper.doi}`} target="_blank" rel="noreferrer">
+          DOI {paper.doi}
+        </a>
+      </div>
+    </article>
+  );
+}
+
+function CredentialList({ items, onSelect, heading = "h2" }) {
+  return (
+    <div className="credential-list">
+      {items.filter((item) => item.type === "research-paper").map((paper) => (
+        <Reveal key={paper.id}>
+          <Publication heading={heading} paper={paper} />
+        </Reveal>
+      ))}
+      {items.filter((item) => item.type === "certification").map((item, index) => (
+        <Reveal key={item.id}>
+          <CredentialStampBadge credential={item} index={index} onActivate={() => onSelect(item)} />
+        </Reveal>
+      ))}
     </div>
   );
 }
 
 // Compact, decorative collectible stamp badge component
 function CredentialStampBadge({ credential, index, onActivate }) {
+  const reduced = useReducedMotion();
   const rotation = cardRotations[index % cardRotations.length];
-  const isResearchPaper = credential.type === "research-paper";
 
   // Common styles
   const stampStyle = {
@@ -318,7 +297,6 @@ function CredentialStampBadge({ credential, index, onActivate }) {
     justifyContent: "space-between",
     boxSizing: "border-box",
     overflow: "hidden",
-    outline: "none",
     textDecoration: "none",
     transition: "border-color 0.25s ease, box-shadow 0.25s ease",
   };
@@ -374,14 +352,11 @@ function CredentialStampBadge({ credential, index, onActivate }) {
       />
 
       {/* Decorative Postal Cancellation Stamp */}
-      <PostmarkStamp
-        date={isResearchPaper ? credential.year || "2026" : "2024"}
-        issuer={isResearchPaper ? credential.publisher || "IEEE" : "IIT KGP"}
-      />
+      <PostmarkStamp />
 
       {/* Central Area: Decorative Iconographic Emblem */}
       <div style={{ position: "relative", zIndex: 2, padding: "26px 0 14px 0" }}>
-        {isResearchPaper ? <PaperStampEmblem /> : <JavaStampEmblem />}
+        <JavaStampEmblem />
       </div>
 
       {/* Bottom Block: Brief Verified Info */}
@@ -398,13 +373,13 @@ function CredentialStampBadge({ credential, index, onActivate }) {
         <div
           style={{
             color: "#ffffff",
-            fontSize: isResearchPaper ? "0.85rem" : "0.98rem",
+            fontSize: "0.98rem",
             fontWeight: 800,
             lineHeight: 1.25,
             letterSpacing: "-0.01em",
             textTransform: "uppercase",
             display: "-webkit-box",
-            WebkitLineClamp: isResearchPaper ? 3 : 2,
+            WebkitLineClamp: 2,
             WebkitBoxOrient: "vertical",
             overflow: "hidden",
           }}
@@ -419,9 +394,7 @@ function CredentialStampBadge({ credential, index, onActivate }) {
             lineHeight: 1.3,
           }}
         >
-          {isResearchPaper
-            ? `${credential.publisher} • ${credential.year}`
-            : credential.issuer}
+          {credential.issuer}
         </div>
 
         {/* Micro Score or Publisher / Action Bar */}
@@ -443,9 +416,7 @@ function CredentialStampBadge({ credential, index, onActivate }) {
               letterSpacing: "0.04em",
             }}
           >
-            {isResearchPaper
-              ? credential.authorDisplay || "S. CHAUDHARI ET AL."
-              : `SCORE: ${credential.score}`}
+            Score {credential.score}
           </span>
           <span
             style={{
@@ -459,47 +430,24 @@ function CredentialStampBadge({ credential, index, onActivate }) {
               letterSpacing: "0.05em",
             }}
           >
-            {isResearchPaper ? (
-              <>
-                IEEE Xplore <ExternalLink size={11} />
-              </>
-            ) : (
-              <>
-                Inspect <ArrowRight size={11} />
-              </>
-            )}
+            Inspect <ArrowRight size={11} />
           </span>
         </div>
       </div>
     </>
   );
 
-  if (isResearchPaper) {
-    return (
-      <Motion.a
-        href={credential.publicationUrl}
-        target="_blank"
-        rel="noreferrer"
-        aria-label={`Read ${credential.title} on IEEE Xplore`}
-        whileHover={{ y: -7, rotate: "0deg", scale: 1.025 }}
-        whileTap={{ scale: 0.98 }}
-        transition={{ type: "spring", stiffness: 280, damping: 20 }}
-        style={stampStyle}
-        onMouseEnter={handleMouseEnter}
-        onMouseLeave={handleMouseLeave}
-      >
-        {content}
-      </Motion.a>
-    );
-  }
-
   return (
     <Motion.button
       type="button"
-      onClick={onActivate}
+      aria-haspopup="dialog"
+      onClick={(event) => {
+        event.currentTarget.focus({ preventScroll: true });
+        onActivate();
+      }}
       aria-label={`View ${credential.title} certificate from ${credential.issuer}`}
-      whileHover={{ y: -7, rotate: "0deg", scale: 1.025 }}
-      whileTap={{ scale: 0.98 }}
+      whileHover={reduced ? false : { y: -7, rotate: "0deg", scale: 1.025 }}
+      whileTap={reduced ? false : { scale: 0.98 }}
       transition={{ type: "spring", stiffness: 280, damping: 20 }}
       style={stampStyle}
       onMouseEnter={handleMouseEnter}
@@ -558,11 +506,11 @@ export default function Credentials() {
           }}
         />
 
-        <div style={{ position: "relative", zIndex: 1, maxWidth: layout.contentWidth, margin: "0 auto" }}>
+        <div style={{ position: "relative", zIndex: 1, maxWidth: "1220px", margin: "0 auto" }}>
           {/* Header */}
           <Reveal>
             <div style={sectionHeaderStyles.wrap}>
-              <p style={sectionHeaderStyles.eyebrow}>Collectible Record</p>
+              <p style={sectionHeaderStyles.eyebrow}>Academic work</p>
               <h1
                 style={{
                   ...sectionHeaderStyles.title,
@@ -572,17 +520,13 @@ export default function Credentials() {
               >
                 Credentials & Publications
               </h1>
-              <p style={{ ...sectionHeaderStyles.body, maxWidth: "720px" }}>
-                A collection of verified academic credentials and peer-reviewed research publications presented as commemorative stamp badges.
-                Click to inspect certified credentials or read research publications on IEEE Xplore.
-              </p>
             </div>
           </Reveal>
 
           {/* Filters */}
           <Reveal delay={0.06}>
             <div
-              role="tablist"
+              role="group"
               aria-label="Filter credentials and publications"
               style={{
                 margin: "2rem auto 0",
@@ -604,12 +548,11 @@ export default function Credentials() {
                   <button
                     key={filter.value}
                     type="button"
-                    role="tab"
-                    aria-selected={isActive}
+                    aria-pressed={isActive}
                     onClick={() => setActiveFilter(filter.value)}
                     style={{
                       minHeight: "38px",
-                      padding: "0.5rem 1.1rem",
+                      padding: "0.5rem clamp(0.45rem, 2vw, 1.1rem)",
                       borderRadius: "9999px",
                       border: isActive ? "1px solid rgba(255,42,42,0.45)" : "1px solid transparent",
                       background: isActive ? "rgba(255,42,42,0.15)" : "transparent",
@@ -628,33 +571,12 @@ export default function Credentials() {
             </div>
           </Reveal>
 
-          {/* Responsive Stamp Grid */}
-          <div
-            style={{
-              marginTop: "clamp(2.5rem, 5vw, 3.5rem)",
-              display: "grid",
-              // Mobile: 2 columns; Tablet: 2-3 columns; Desktop: multiple compact stamps per row
-              gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 230px), 1fr))",
-              gap: "clamp(16px, 3vw, 28px)",
-              justifyContent: "center",
-              alignItems: "start",
-            }}
-          >
-            {filteredCredentials.map((credential, index) => (
-              <Reveal key={credential.id} delay={0.1 + index * 0.05}>
-                <CredentialStampBadge
-                  credential={credential}
-                  index={index}
-                  onActivate={() => handleActivate(credential)}
-                />
-              </Reveal>
-            ))}
-          </div>
+          <CredentialList items={filteredCredentials} onSelect={handleActivate} />
         </div>
       </Section>
 
       {/* Actual Certificate Modal (opens only for certification credentials) */}
-      <CredentialDetailModal
+      <CertificatePreview
         credential={selectedCredential}
         onClose={() => setSelectedCredential(null)}
       />
@@ -680,52 +602,18 @@ export function CredentialsPreview() {
           overflow: "hidden",
         }}
       >
-        <div style={{ maxWidth: layout.contentWidth, margin: "0 auto", position: "relative", zIndex: 1 }}>
-          <Reveal>
-            <div style={{ ...sectionHeaderStyles.wrap, marginBottom: "2rem" }}>
-              <p style={sectionHeaderStyles.eyebrow}>Verified Credentials</p>
-              <h2 style={{ ...sectionHeaderStyles.title, fontSize: "clamp(1.8rem, 4vw, 2.4rem)", letterSpacing: 0 }}>
-                Academic & Technical Certifications
-              </h2>
-              <p style={{ ...sectionHeaderStyles.body, maxWidth: "680px" }}>
-                Verified technical qualifications and peer-reviewed publications rendered as collectible stamp badges.
-                Click to inspect certified credentials or access research papers.
-              </p>
-            </div>
-          </Reveal>
-
-          <div
-            style={{
-              display: "flex",
-              flexWrap: "wrap",
-              gap: "24px",
-              justifyContent: "center",
-              alignItems: "center",
-            }}
-          >
-            {featuredCredentials.map((credential, index) => (
-              <Reveal key={credential.id} delay={index * 0.06}>
-                <CredentialStampBadge
-                  credential={credential}
-                  index={index}
-                  onActivate={() => setSelectedCredential(credential)}
-                />
-              </Reveal>
-            ))}
+        <div style={{ maxWidth: "1220px", margin: "0 auto", position: "relative", zIndex: 1 }}>
+          <div className="work-heading">
+            <h2>Research and credentials</h2>
+            <Link to="/credentials" className="work-link">
+              View All Credentials <ArrowRight size={16} aria-hidden="true" />
+            </Link>
           </div>
-
-          <Reveal delay={0.12}>
-            <div style={{ marginTop: "2rem", textAlign: "center" }}>
-              <Button href="/credentials" variant="secondary" style={{ width: "fit-content", margin: "0 auto" }}>
-                View All Credentials
-                <ArrowRight size={16} />
-              </Button>
-            </div>
-          </Reveal>
+          <CredentialList heading="h3" items={featuredCredentials} onSelect={setSelectedCredential} />
         </div>
       </Section>
 
-      <CredentialDetailModal
+      <CertificatePreview
         credential={selectedCredential}
         onClose={() => setSelectedCredential(null)}
       />

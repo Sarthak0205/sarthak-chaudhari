@@ -3,7 +3,7 @@ export const colors = {
   background: "#050505",
   surface: "rgba(255,255,255,0.03)",
   surfaceStrong: "rgba(255,255,255,0.045)",
-  primary: "#ff2a2a",
+  primary: "#ff6666",
   accent: "#ff3b3b",
   soft: "rgba(255,42,42,0.14)",
   border: "rgba(255,255,255,0.08)",
@@ -130,7 +130,7 @@ export function getButtonStyles(variant = "primary") {
 
   return {
     ...base,
-    background: "linear-gradient(180deg, #ff3a3a, #ff2525)",
+    background: "linear-gradient(180deg, #d51e29, #b30e19)",
     border: "1px solid rgba(255,42,42,0.36)",
     color: "#fff",
     boxShadow: "0 10px 24px rgba(255,42,42,0.18)",

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" role="img" aria-labelledby="title desc">
+  <title id="title">Sweta Enterprises inquiry statuses</title>
+  <desc id="desc">An inquiry starts as pending. The application supports pending, contacted, completed and cancelled statuses.</desc>
+  <rect width="800" height="400" fill="#10151d"/>
+  <g font-family="Arial, sans-serif">
+    <text x="52" y="70" fill="#b4c6dc" font-size="21" letter-spacing="3">SWETA ENTERPRISES</text>
+    <text x="50" y="128" fill="#fff" font-size="46" font-weight="bold">Quote request statuses</text>
+    <g fill="#192331" stroke="#344456" stroke-width="2">
+      <rect x="50" y="166" width="340" height="81" rx="12"/>
+      <rect x="410" y="166" width="340" height="81" rx="12"/>
+      <rect x="50" y="265" width="340" height="81" rx="12"/>
+      <rect x="410" y="265" width="340" height="81" rx="12"/>
+    </g>
+    <circle cx="85" cy="207" r="10" fill="#fac969"/>
+    <circle cx="445" cy="207" r="10" fill="#81bbff"/>
+    <circle cx="85" cy="306" r="10" fill="#5ce2ba"/>
+    <circle cx="445" cy="306" r="10" fill="#ff8888"/>
+    <g fill="#edf5ff" font-size="32">
+      <text x="112" y="217">pending</text>
+      <text x="472" y="217">contacted</text>
+      <text x="112" y="316">completed</text>
+      <text x="472" y="316">cancelled</text>
+    </g>
+    <text x="260" y="215" fill="#fac969" font-size="19" letter-spacing="1">DEFAULT</text>
+  </g>
+</svg>

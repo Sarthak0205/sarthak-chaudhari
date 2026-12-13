@@ -1,23 +1,12 @@
-import React, { useContext } from "react";
-import { motion as Motion } from "framer-motion";
-import { IntroContext } from "../context/IntroContext";
+import { motion as Motion, useReducedMotion } from "framer-motion";
 
 export default function Reveal({ children, delay = 0 }) {
-  const { introState } = useContext(IntroContext);
-  const startReveal =
-    introState === "transition" ||
-    introState === "completed" ||
-    introState === "skipped";
-
+  const reducedMotion = useReducedMotion();
   return (
     <Motion.div
-      initial={{ opacity: 0, y: 12, scale: 0.98 }}
-      animate={startReveal ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: 12, scale: 0.98 }}
-      transition={{
-        duration: 0.8,
-        delay,
-        ease: [0.16, 1, 0.3, 1],
-      }}
+      initial={reducedMotion ? false : { opacity: 0.85, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.32, delay: reducedMotion ? 0 : delay, ease: "easeOut" }}
     >
       {children}
     </Motion.div>

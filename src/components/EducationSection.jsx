@@ -1,7 +1,4 @@
-'use client'
-
-import React from "react";
-import { motion as Motion } from "framer-motion";
+import { useReducedMotion, motion as Motion } from "framer-motion";
 import Reveal from "../ui/Reveal";
 import {
     colors,
@@ -12,6 +9,7 @@ import {
 } from "../ui/theme";
 
 export default function EducationSection() {
+    const reduced = useReducedMotion();
     const data = [
         {
             title: "VIT, Vadala",
@@ -41,7 +39,7 @@ export default function EducationSection() {
             }}
         >
             {/* BACKGROUND TEXT */}
-            <h1
+            <div aria-hidden="true"
                 style={{
                     position: "absolute",
                     top: "10%",
@@ -55,7 +53,7 @@ export default function EducationSection() {
                 }}
             >
                 EDUCATION
-            </h1>
+            </div>
 
             <div
                 style={{
@@ -103,7 +101,7 @@ export default function EducationSection() {
                     {data.map((item, index) => (
                         <Reveal key={index} delay={index * 0.1}>
                             <Motion.div
-                                whileHover={{ x: 4 }}
+                                whileHover={reduced ? false : { x: 4 }}
                                 style={{
                                     position: "relative",
                                     marginBottom: "30px",

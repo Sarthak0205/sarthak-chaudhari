@@ -1,4 +1,3 @@
-import React from "react";
 import Reveal from "../ui/Reveal";
 import { useNavigate } from "react-router-dom";
 import Button from "../ui/Button";

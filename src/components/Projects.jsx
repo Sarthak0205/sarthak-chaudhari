@@ -1,8 +1,9 @@
-import React, { useMemo, useState } from "react";
-import { motion as Motion } from "framer-motion";
+import ResponsiveImage from "../ui/ResponsiveImage";
+import { useState } from "react";
+import { useReducedMotion, motion as Motion } from "framer-motion";
 import { ExternalLink, Github, ArrowRight, BarChart2 } from "lucide-react";
 import { projects } from "../data/projects";
-import ProjectDetailModal from "./ProjectDetailModal";
+import { useLocation, useNavigate } from "react-router-dom";
 
 import Section from "../ui/Section";
 import Reveal from "../ui/Reveal";
@@ -17,9 +18,9 @@ import {
 
 const filters = ["All", "AI", "ML", "Full Stack", "Systems"];
 
-function FilterTabs({ activeFilter, onChange }) {
+function ProjectFilters({ activeFilter, onChange }) {
   return (
-    <div
+    <div role="group" aria-label="Filter projects"
       style={{
         display: "flex",
         flexWrap: "wrap",
@@ -33,6 +34,7 @@ function FilterTabs({ activeFilter, onChange }) {
         return (
           <button
             key={filter}
+            aria-pressed={active}
             type="button"
             onClick={() => onChange(filter)}
             style={{
@@ -77,9 +79,7 @@ function StatusBadge({ status, live }) {
           fontWeight: 700,
         }}
       >
-        <Motion.span
-          animate={{ opacity: [0.4, 1, 0.4] }}
-          transition={{ repeat: Infinity, duration: 1.5, ease: "easeInOut" }}
+        <span
           style={{
             display: "inline-block",
             width: "5px",
@@ -114,9 +114,10 @@ function StatusBadge({ status, live }) {
 }
 
 function ProjectCard({ project, onOpenModal, isProminent = false }) {
+  const reduced = useReducedMotion();
   return (
     <Motion.article
-      whileHover={{
+      whileHover={reduced ? false : {
         y: -5,
         borderColor: project.featured
           ? "rgba(255, 42, 42, 0.35)"
@@ -184,7 +185,7 @@ function ProjectCard({ project, onOpenModal, isProminent = false }) {
             </div>
             <span
               style={{
-                color: "rgba(255, 255, 255, 0.3)",
+                color: colors.textSoft,
                 fontSize: "0.64rem",
                 fontFamily: "monospace",
                 letterSpacing: "0.04em",
@@ -194,7 +195,7 @@ function ProjectCard({ project, onOpenModal, isProminent = false }) {
             </span>
           </div>
 
-          {/* Screenshot with subtle hover zoom */}
+          {/* Application preview */}
           <div
             style={{
               width: "100%",
@@ -204,15 +205,16 @@ function ProjectCard({ project, onOpenModal, isProminent = false }) {
               background: "#040406",
             }}
           >
-            <Motion.img
+            <ResponsiveImage
+              loading="lazy"
+              decoding="async"
+              sizes="(max-width: 700px) 94vw, (max-width: 1050px) 46vw, 420px"
               src={project.image}
-              alt={`${project.title} Preview`}
-              whileHover={{ scale: 1.03 }}
-              transition={{ duration: 0.35, ease: "easeOut" }}
+              alt={project.imageAlt || `${project.title} preview`}
               style={{
                 width: "100%",
                 height: "100%",
-                objectFit: "cover",
+                objectFit: "contain",
                 objectPosition: project.imagePosition || "center",
                 display: "block",
               }}
@@ -220,50 +222,12 @@ function ProjectCard({ project, onOpenModal, isProminent = false }) {
           </div>
         </div>
 
-        {/* Featured Badge */}
-        {project.featured && (
-          <div
-            style={{
-              position: "absolute",
-              top: "30px",
-              right: "30px",
-              zIndex: 10,
-              display: "inline-flex",
-              alignItems: "center",
-              gap: "5px",
-              padding: "4px 8px",
-              borderRadius: radius.pill,
-              background: "rgba(5, 5, 7, 0.82)",
-              border: "1px solid rgba(255, 42, 42, 0.35)",
-              color: "#ff9999",
-              fontSize: "0.68rem",
-              fontWeight: 700,
-              textTransform: "uppercase",
-              letterSpacing: "0.06em",
-              boxShadow: "0 2px 10px rgba(0,0,0,0.6)",
-              backdropFilter: "blur(6px)",
-            }}
-          >
-            <Motion.span
-              animate={{ opacity: [0.4, 1, 0.4] }}
-              transition={{ repeat: Infinity, duration: 1.5, ease: "easeInOut" }}
-              style={{
-                display: "inline-block",
-                width: "4px",
-                height: "4px",
-                borderRadius: "50%",
-                background: "#ff2a2a",
-                boxShadow: "0 0 6px #ff2a2a",
-              }}
-            />
-            Featured
-          </div>
-        )}
       </div>
 
       {/* Card Body */}
       <div
         style={{
+          containerType: "inline-size",
           padding: "20px 22px 22px 22px",
           display: "flex",
           flexDirection: "column",
@@ -305,7 +269,7 @@ function ProjectCard({ project, onOpenModal, isProminent = false }) {
 
         {/* Title & Tagline */}
         <div style={{ display: "grid", gap: "4px" }}>
-          <h3
+          <h2
             style={{
               margin: 0,
               color: "#ffffff",
@@ -316,7 +280,7 @@ function ProjectCard({ project, onOpenModal, isProminent = false }) {
             }}
           >
             {project.title}
-          </h3>
+          </h2>
           <p
             style={{
               margin: 0,
@@ -406,7 +370,7 @@ function ProjectCard({ project, onOpenModal, isProminent = false }) {
               style={{
                 padding: "3px 6px",
                 borderRadius: radius.pill,
-                color: "rgba(255, 255, 255, 0.35)",
+                color: colors.textSoft,
                 fontSize: "0.7rem",
                 fontWeight: 500,
               }}
@@ -418,8 +382,10 @@ function ProjectCard({ project, onOpenModal, isProminent = false }) {
 
         {/* Card Actions */}
         <div
+          className="project-actions"
           style={{
             display: "flex",
+            flexWrap: "wrap",
             gap: "8px",
             width: "100%",
             marginTop: "6px",
@@ -429,13 +395,18 @@ function ProjectCard({ project, onOpenModal, isProminent = false }) {
           {/* View Case Study Modal Button */}
           <button
             type="button"
-            onClick={() => onOpenModal(project)}
+            aria-haspopup="dialog"
+            aria-label={`View Case Study for ${project.title}`}
+            onClick={(event) => {
+              event.currentTarget.focus({ preventScroll: true });
+              onOpenModal(project);
+            }}
             style={{
               ...getButtonStyles("primary"),
-              minHeight: "38px",
+              minHeight: "44px",
               padding: "0.5rem 0.95rem",
               fontSize: "0.84rem",
-              flex: 1,
+              flexGrow: 1,
               display: "inline-flex",
               alignItems: "center",
               justifyContent: "center",
@@ -456,7 +427,7 @@ function ProjectCard({ project, onOpenModal, isProminent = false }) {
               aria-label={`${project.title} GitHub repository`}
               style={{
                 ...getButtonStyles("secondary"),
-                minHeight: "38px",
+                minHeight: "44px",
                 padding: "0.5rem 0.8rem",
                 fontSize: "0.82rem",
                 display: "inline-flex",
@@ -479,7 +450,7 @@ function ProjectCard({ project, onOpenModal, isProminent = false }) {
               aria-label={`${project.title} live demo`}
               style={{
                 ...getButtonStyles("secondary"),
-                minHeight: "38px",
+                minHeight: "44px",
                 padding: "0.5rem 0.8rem",
                 fontSize: "0.82rem",
                 display: "inline-flex",
@@ -502,27 +473,18 @@ function ProjectCard({ project, onOpenModal, isProminent = false }) {
 
 export default function Projects() {
   const [activeFilter, setActiveFilter] = useState("All");
-  const [selectedProject, setSelectedProject] = useState(null);
+  const navigate = useNavigate();
+  const location = useLocation();
 
-  const filteredProjects = useMemo(() => {
-    if (activeFilter === "All") return projects;
-    return projects.filter((project) => {
-      if (project.filterCategories && project.filterCategories.includes(activeFilter)) {
-        return true;
-      }
-      return false;
-    });
-  }, [activeFilter]);
+  function openProject(project) {
+    navigate(`/projects/${project.id}`, { state: { background: location } });
+  }
 
-  // Featured vs Standard separation for clean visual hierarchy
-  const featuredProjects = useMemo(
-    () => filteredProjects.filter((p) => p.featured),
-    [filteredProjects]
+  const filteredProjects = projects.filter(project =>
+    activeFilter === "All" || project.filterCategories?.includes(activeFilter)
   );
-  const standardProjects = useMemo(
-    () => filteredProjects.filter((p) => !p.featured),
-    [filteredProjects]
-  );
+  const featuredProjects = filteredProjects.filter(project => project.featured);
+  const standardProjects = filteredProjects.filter(project => !project.featured);
 
   return (
     <Section
@@ -549,7 +511,7 @@ export default function Projects() {
             <p style={{ ...sectionHeaderStyles.eyebrow }}>
               Selected Work
             </p>
-            <h2
+            <h1
               style={{
                 ...sectionHeaderStyles.title,
                 marginTop: "0.9rem",
@@ -557,16 +519,15 @@ export default function Projects() {
                 lineHeight: 1.08,
               }}
             >
-              Engineering Systems & Machine Learning Showcases
-            </h2>
+              Engineering projects
+            </h1>
             <p
               style={{
                 ...sectionHeaderStyles.body,
                 maxWidth: "740px",
               }}
             >
-              Production-engineered platforms spanning fintech decision engines, graph recommenders,
-              fitness intelligence, and deterministic schedulers. All projects backed by public code and verified benchmarks.
+              Explore the architecture, source code and trade-offs behind each project.
             </p>
           </div>
         </Reveal>
@@ -574,7 +535,7 @@ export default function Projects() {
         {/* Filters */}
         <Reveal delay={0.05}>
           <div style={{ marginBottom: "2.5rem" }}>
-            <FilterTabs activeFilter={activeFilter} onChange={setActiveFilter} />
+            <ProjectFilters activeFilter={activeFilter} onChange={setActiveFilter} />
           </div>
         </Reveal>
 
@@ -600,7 +561,7 @@ export default function Projects() {
                       letterSpacing: "0.08em",
                     }}
                   >
-                    Featured Implementations
+                    Featured projects
                   </span>
                   <div style={{ height: "1px", flex: 1, background: "rgba(255, 42, 42, 0.15)" }} />
                 </div>
@@ -611,7 +572,7 @@ export default function Projects() {
             <div
               style={{
                 display: "grid",
-                gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))",
+                gridTemplateColumns: "repeat(auto-fit, minmax(min(320px, 100%), 1fr))",
                 gap: "24px",
               }}
             >
@@ -619,7 +580,7 @@ export default function Projects() {
                 <Reveal key={project.id} delay={index * 0.06}>
                   <ProjectCard
                     project={project}
-                    onOpenModal={setSelectedProject}
+                    onOpenModal={openProject}
                     isProminent
                   />
                 </Reveal>
@@ -650,7 +611,7 @@ export default function Projects() {
                       letterSpacing: "0.08em",
                     }}
                   >
-                    Engineering & Systems Projects
+                    Full-stack applications
                   </span>
                   <div style={{ height: "1px", flex: 1, background: "rgba(255, 255, 255, 0.08)" }} />
                 </div>
@@ -660,7 +621,7 @@ export default function Projects() {
             <div
               style={{
                 display: "grid",
-                gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
+                gridTemplateColumns: "repeat(auto-fit, minmax(min(300px, 100%), 1fr))",
                 gap: "24px",
               }}
             >
@@ -668,7 +629,7 @@ export default function Projects() {
                 <Reveal key={project.id} delay={index * 0.06}>
                   <ProjectCard
                     project={project}
-                    onOpenModal={setSelectedProject}
+                    onOpenModal={openProject}
                     isProminent={false}
                   />
                 </Reveal>
@@ -677,14 +638,6 @@ export default function Projects() {
           </div>
         )}
       </div>
-
-      {/* Case Study Detail Modal */}
-      {selectedProject && (
-        <ProjectDetailModal
-          project={selectedProject}
-          onClose={() => setSelectedProject(null)}
-        />
-      )}
     </Section>
   );
 }
