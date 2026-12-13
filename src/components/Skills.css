@@ -1,0 +1,63 @@
+/* Paint the resting line as one text run to retain its original glyph spacing.
+   The buttons still define its size, hit targets and accessible names. */
+@supports (content: attr(data-tools) / "") {
+  .skill-tools { position: relative; }
+
+  .skill-tools:not(:focus-within):not(:has([data-active="true"]))::before {
+    content: attr(data-tools) / "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .skill-tools:not(:focus-within):not(:has([data-active="true"])) > span {
+    opacity: 0;
+  }
+}
+
+.skill-technology {
+  appearance: none;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  cursor: help;
+  transition: color 120ms ease;
+}
+
+.skill-technology[data-active="true"] {
+  color: #fff;
+}
+
+.skill-tooltip {
+  position: fixed;
+  z-index: 999;
+  top: 0;
+  left: 0;
+  padding: .28rem .55rem;
+  border: 1px solid rgba(255, 102, 102, .45);
+  border-radius: .45rem;
+  background: #181313;
+  color: #ffb0b0;
+  font-size: .78rem;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms ease, visibility 0s linear 120ms;
+}
+
+.skill-tooltip[data-active="true"] {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+  transition-delay: 0s;
+}
+
+.skill-tooltip[data-switching="true"] {
+  transition: none;
+}
